@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Webcraft Studios | The 3.0 Experience</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- GSAP (Animation Engine) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollToPlugin.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/TextPlugin.min.js"></script>
+    
+    <!-- Icons & Fonts -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@200;400;600;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #FF0033;
+            --dark: #050505;
+        }
+
+        body {
+            background-color: var(--dark);
+            color: white;
+            font-family: 'Manrope', sans-serif;
+            overflow-x: hidden;
+            cursor: none;
+            margin: 0;
+        }
+
+        .font-anton { font-family: 'Anton', sans-serif; }
+        .font-mono { font-family: 'Share Tech Mono', monospace; }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #000; }
+        ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 4px; }
+
+        /* --- GLITCH CURSOR --- */
+        .cursor-dot {
+            position: fixed; top: 0; left: 0;
+            width: 8px; height: 8px; background-color: white;
+            border-radius: 50%; z-index: 9999; pointer-events: none;
+            mix-blend-mode: difference;
+        }
+        .cursor-outline {
+            position: fixed; top: 0; left: 0;
+            width: 40px; height: 40px; border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: 50%; z-index: 9999; pointer-events: none;
+            transform: translate(-50%, -50%);
+            transition: width 0.2s, height 0.2s, background-color 0.2s;
+            mix-blend-mode: difference;
+        }
+        
+        body.hovering .cursor-outline {
+            width: 80px; height: 80px;
+            background-color: rgba(255, 0, 51, 0.2);
+            border-color: var(--primary);
+            animation: cursorGlitch 0.3s infinite;
+        }
+
+        @keyframes cursorGlitch {
+            0% { transform: translate(-50%, -50%) skew(0deg); }
+            20% { transform: translate(-52%, -48%) skew(-10deg); }
+            40% { transform: translate(-48%, -52%) skew(10deg); }
+            60% { transform: translate(-50%, -50%) skew(0deg); }
+            80% { transform: translate(-51%, -49%) skew(5deg); }
+            100% { transform: translate(-50%, -50%) skew(0deg); }
+        }
+
+        /* Noise Overlay */
+        .noise {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 9000;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E");
+            opacity: 0.05;
+        }
+
+        /* --- 1. INTRO (Y & T) --- */
+        .intro-container {
+            height: 100vh; width: 100%;
+            display: flex; justify-content: center; align-items: center;
+            background: #000; position: relative; z-index: 50;
+        }
+        .giant-text {
+            font-size: 25vw; line-height: 0.8; font-weight: 900;
+            font-family: 'Anton', sans-serif; text-transform: uppercase;
+        }
+        .typing-text {
+            font-size: 10vw; font-family: 'Share Tech Mono', monospace;
+            color: var(--primary); margin: 0 2vw;
+            min-width: 10vw; text-align: center;
+        }
+
+        /* --- 2. CAMERA (Classic Look) --- */
+        .camera-mechanism {
+            height: 100vh; width: 100%; background: #080808;
+            position: relative; overflow: hidden;
+            display: flex; justify-content: center; align-items: center; z-index: 40;
+        }
+        
+        .shutter-gate {
+            position: absolute; top: 0; width: 50%; height: 100%;
+            background: #111; z-index: 45;
+            background-image: radial-gradient(circle, #1a1a1a 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        .gate-left { left: 0; border-right: 2px solid #333; }
+        .gate-right { right: 0; border-left: 2px solid #333; }
+
+        .lens-core {
+            width: 450px; height: 450px; border-radius: 50%;
+            background: conic-gradient(from 0deg, #111, #333, #111, #333, #111);
+            border: 15px solid #000;
+            box-shadow: 0 0 50px rgba(0,0,0,0.8);
+            position: relative; z-index: 50;
+            display: flex; justify-content: center; align-items: center;
+        }
+        .lens-ring {
+            position: absolute; border-radius: 50%; border: 2px solid #444;
+            width: 100%; height: 100%;
+        }
+        .lens-glass {
+            width: 300px; height: 300px; border-radius: 50%;
+            background: radial-gradient(circle at 60% 40%, rgba(100, 100, 255, 0.1) 0%, #000 60%, #050505 100%);
+            border: 5px solid #222; position: relative; overflow: hidden;
+            box-shadow: inset 0 0 40px rgba(0,0,0,0.9);
+        }
+        .lens-reflection {
+            position: absolute; top: 25%; left: 25%; width: 80px; height: 80px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.3) 0%, transparent 60%);
+            border-radius: 50%; filter: blur(5px);
+        }
+
+        .flash-bang {
+            position: fixed; inset: 0; background: white; z-index: 100;
+            opacity: 0; pointer-events: none; mix-blend-mode: overlay;
+        }
+
+        /* --- 3. TUNNEL --- */
+        .tunnel-stage {
+            height: 100vh; width: 100%; background: #000;
+            position: relative; overflow: hidden;
+            display: flex; justify-content: center; align-items: center; z-index: 30;
+        }
+        .tunnel-ring {
+            position: absolute; border: 1px solid rgba(255, 0, 51, 0.4);
+            border-radius: 50%;
+        }
+
+        /* --- FEATURED WORK (ACCORDION) --- */
+        .work-accordion {
+            display: flex; height: 600px; width: 100%; gap: 10px;
+        }
+        .work-panel {
+            flex: 1; background-size: cover; background-position: center;
+            border-radius: 20px; transition: flex 0.5s cubic-bezier(0.25, 1, 0.5, 1), filter 0.5s;
+            position: relative; overflow: hidden; cursor: none;
+            filter: grayscale(100%) brightness(0.6);
+            border: 1px solid #333;
+        }
+        .work-panel:hover {
+            flex: 4; filter: grayscale(0%) brightness(1); border-color: var(--primary);
+        }
+        .work-panel h3 {
+            position: absolute; bottom: 20px; left: 20px;
+            transform: translateY(100px); transition: transform 0.3s;
+            opacity: 0;
+        }
+        .work-panel:hover h3 {
+            transform: translateY(0); opacity: 1;
+        }
+
+        /* --- INFINITE MARQUEE --- */
+        .marquee-wrap {
+            overflow: hidden; background: #000; padding: 4rem 0;
+            border-top: 1px solid #222; border-bottom: 1px solid #222;
+        }
+        .marquee-track {
+            display: flex; gap: 3rem; width: max-content;
+            animation: scrollLoop 20s linear infinite;
+        }
+        @keyframes scrollLoop {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        .feedback-card {
+            width: 300px; padding: 2rem; background: #0a0a0a;
+            border: 1px solid #222; border-radius: 10px;
+        }
+
+    </style>
+</head>
+<body class="selection:bg-red-600 selection:text-white">
+
+    <div class="noise"></div>
+    <div class="cursor-dot"></div>
+    <div class="cursor-outline"></div>
+
+    <!-- FLASH OVERLAY -->
+    <div class="flash-bang" id="flash"></div>
+
+    <!-- 1. INTRO: Y & T -->
+    <section class="intro-container" id="introSection">
+        <div class="flex items-end justify-center w-full">
+            <div class="giant-text text-white" id="textY">Y</div>
+            <div class="typing-text" id="typeAnd"></div>
+            <div class="giant-text text-red-600" id="textT">T</div>
+        </div>
+        <div class="absolute bottom-10 text-gray-500 font-mono text-xs animate-pulse">
+            [ SYSTEM ONLINE ] SCROLL TO INITIALIZE
+        </div>
+    </section>
+
+    <!-- 2. CAMERA SEQUENCE -->
+    <section class="camera-mechanism" id="cameraSection">
+        <div class="shutter-gate gate-left" id="gateLeft"></div>
+        <div class="shutter-gate gate-right" id="gateRight"></div>
+
+        <!-- The Classic Lens -->
+        <div class="lens-core" id="lens">
+            <!-- Decorative Rings for Realism -->
+            <div class="lens-ring" style="transform: scale(0.9); border-style: dashed;"></div>
+            <div class="lens-ring" style="transform: scale(0.8); border-color: #222;"></div>
+            
+            <div class="lens-glass">
+                <div class="lens-reflection"></div>
+                <div class="absolute inset-0 flex items-center justify-center opacity-0" id="lensText">
+                    <span class="text-red-600 font-mono text-xl tracking-widest font-bold">REC ●</span>
+                </div>
+            </div>
+            
+            <div class="absolute top-8 text-[10px] text-gray-500 font-mono tracking-widest">WEBCRAFT OPTICAL 85MM ƒ/1.2</div>
+        </div>
+    </section>
+
+    <!-- 3. TUNNEL -->
+    <section class="tunnel-stage" id="tunnelSection">
+        <h2 class="absolute text-7xl font-anton text-white z-10 opacity-0 tracking-widest" id="tunnelText">WELCOME</h2>
+    </section>
+
+    <!-- 4. MAIN CONTENT -->
+    <div class="relative z-20 bg-[#050505]">
+        
+        <!-- SERVICES -->
+        <section class="py-32 container mx-auto px-6">
+            <h2 class="text-5xl md:text-8xl font-anton mb-20 text-center uppercase">
+                Digital <span class="text-transparent bg-clip-text bg-gradient-to-r from-red-600 to-red-900">Warfare</span>
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Shop -->
+                <div class="p-10 rounded-xl bg-[#0a0a0a] border border-[#222] hover:border-red-600 transition duration-300 hoverable group transform hover:-translate-y-2">
+                    <i class="fas fa-store text-5xl text-gray-700 group-hover:text-red-600 transition mb-6"></i>
+                    <h3 class="text-3xl font-bold mb-4 font-anton uppercase">Shops</h3>
+                    <p class="text-gray-400">High-converting stores.</p>
+                </div>
+                <!-- Ads -->
+                <div class="p-10 rounded-xl bg-[#0a0a0a] border border-[#222] hover:border-red-600 transition duration-300 hoverable group transform hover:-translate-y-2 md:mt-12">
+                    <i class="fas fa-bullseye text-5xl text-gray-700 group-hover:text-red-600 transition mb-6"></i>
+                    <h3 class="text-3xl font-bold mb-4 font-anton uppercase">Ads</h3>
+                    <p class="text-gray-400">Targeted local domination.</p>
+                </div>
+                <!-- Growth -->
+                <div class="p-10 rounded-xl bg-[#0a0a0a] border border-[#222] hover:border-red-600 transition duration-300 hoverable group transform hover:-translate-y-2">
+                    <i class="fas fa-chart-line text-5xl text-gray-700 group-hover:text-red-600 transition mb-6"></i>
+                    <h3 class="text-3xl font-bold mb-4 font-anton uppercase">Growth</h3>
+                    <p class="text-gray-400">Revenue scaling systems.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- FEATURED WORK 3.0 (Accordion) -->
+        <section class="py-20 bg-black">
+            <div class="container mx-auto px-6">
+                <div class="flex items-center justify-between mb-12">
+                    <h2 class="text-4xl font-anton uppercase text-white">Featured <span class="text-red-600">Work</span></h2>
+                    <div class="text-xs font-mono text-gray-500">HOVER TO EXPAND</div>
+                </div>
+
+                <div class="work-accordion">
+                    <!-- Item 1 -->
+                    <div class="work-panel hoverable" style="background-image: url('https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80');">
+                        <div class="absolute inset-0 bg-black/50 hover:bg-transparent transition"></div>
+                        <h3 class="text-4xl font-anton text-white uppercase drop-shadow-lg">Alpha<br><span class="text-red-600 text-lg font-sans">Fashion</span></h3>
+                    </div>
+                    <!-- Item 2 -->
+                    <div class="work-panel hoverable" style="background-image: url('https://images.unsplash.com/photo-1556761175-5973dc0f32e7?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80');">
+                        <div class="absolute inset-0 bg-black/50 hover:bg-transparent transition"></div>
+                        <h3 class="text-4xl font-anton text-white uppercase drop-shadow-lg">Urban<br><span class="text-blue-500 text-lg font-sans">Cafe</span></h3>
+                    </div>
+                    <!-- Item 3 -->
+                    <div class="work-panel hoverable" style="background-image: url('https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80');">
+                        <div class="absolute inset-0 bg-black/50 hover:bg-transparent transition"></div>
+                        <h3 class="text-4xl font-anton text-white uppercase drop-shadow-lg">Tech<br><span class="text-green-500 text-lg font-sans">Hub</span></h3>
+                    </div>
+                    <!-- Item 4 -->
+                    <div class="work-panel hoverable" style="background-image: url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80');">
+                        <div class="absolute inset-0 bg-black/50 hover:bg-transparent transition"></div>
+                        <h3 class="text-4xl font-anton text-white uppercase drop-shadow-lg">Neon<br><span class="text-yellow-500 text-lg font-sans">Gym</span></h3>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- INFINITE CLIENT FEEDBACK -->
+        <section class="marquee-wrap">
+            <h2 class="text-center text-3xl font-anton mb-10 text-gray-500">CLIENT <span class="text-white">INTEL</span></h2>
+            <div class="marquee-track">
+                <!-- Content Duplicated for infinite loop -->
+                <div class="feedback-card"><p class="text-lg italic">"Revenue up 300%!"</p><span class="text-red-500 text-xs font-bold">- CLIENT A</span></div>
+                <div class="feedback-card"><p class="text-lg italic">"Best in the game."</p><span class="text-red-500 text-xs font-bold">- CLIENT B</span></div>
+                <div class="feedback-card"><p class="text-lg italic">"Insane visuals."</p><span class="text-red-500 text-xs font-bold">- CLIENT C</span></div>
+                <div class="feedback-card"><p class="text-lg italic">"Total dominance."</p><span class="text-red-500 text-xs font-bold">- CLIENT D</span></div>
+                <div class="feedback-card"><p class="text-lg italic">"Highly Recommended."</p><span class="text-red-500 text-xs font-bold">- CLIENT E</span></div>
+                <!-- Duplicate -->
+                <div class="feedback-card"><p class="text-lg italic">"Revenue up 300%!"</p><span class="text-red-500 text-xs font-bold">- CLIENT A</span></div>
+                <div class="feedback-card"><p class="text-lg italic">"Best in the game."</p><span class="text-red-500 text-xs font-bold">- CLIENT B</span></div>
+                <div class="feedback-card"><p class="text-lg italic">"Insane visuals."</p><span class="text-red-500 text-xs font-bold">- CLIENT C</span></div>
+                <div class="feedback-card"><p class="text-lg italic">"Total dominance."</p><span class="text-red-500 text-xs font-bold">- CLIENT D</span></div>
+                <div class="feedback-card"><p class="text-lg italic">"Highly Recommended."</p><span class="text-red-500 text-xs font-bold">- CLIENT E</span></div>
+            </div>
+        </section>
+
+        <!-- TEAM (ONE BY ONE) -->
+        <section class="py-32 container mx-auto px-6 overflow-hidden">
+            <h2 class="text-center text-red-600 font-bold tracking-[0.5em] mb-4">THE OPERATORS</h2>
+            <h3 class="text-5xl font-anton text-center mb-24">MEET THE <span class="text-white bg-red-600 px-2">CREATORS</span></h3>
+
+            <!-- Founder: Left Photo, Right Text -->
+            <div class="flex flex-col md:flex-row items-center gap-12 mb-32 team-member-1">
+                <div class="w-full md:w-1/2 flex justify-end">
+                    <div class="relative group w-full max-w-md hoverable">
+                        <div class="aspect-[4/5] bg-gray-900 border border-gray-800 rounded-lg overflow-hidden relative">
+                            <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80" class="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition duration-500 grayscale group-hover:grayscale-0">
+                            <div class="absolute top-4 left-4 flex items-center gap-2 text-red-600 font-mono text-xs font-bold animate-pulse"><div class="w-2 h-2 bg-red-600 rounded-full"></div> REC</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="w-full md:w-1/2 text-left">
+                    <h3 class="text-6xl font-anton uppercase text-white mb-2">Yash Parse</h3>
+                    <p class="text-red-600 font-mono text-xl tracking-widest mb-6">// FOUNDER & STRATEGIST</p>
+                    <p class="text-gray-400 max-w-md leading-relaxed">The visionary mind behind the empire. Converting chaos into structured growth strategies.</p>
+                </div>
+            </div>
+
+            <!-- Co-Founder: Right Photo, Left Text -->
+            <div class="flex flex-col md:flex-row-reverse items-center gap-12 team-member-2">
+                <div class="w-full md:w-1/2 flex justify-start">
+                    <div class="relative group w-full max-w-md hoverable">
+                        <div class="aspect-[4/5] bg-gray-900 border border-gray-800 rounded-lg overflow-hidden relative">
+                            <img src="ty1.jpeg" class="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition duration-500 grayscale group-hover:grayscale-0">
+                            <div class="absolute top-4 left-4 flex items-center gap-2 text-blue-500 font-mono text-xs font-bold animate-pulse"><div class="w-2 h-2 bg-blue-500 rounded-full"></div> LIVE</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="w-full md:w-1/2 text-right">
+                    <h3 class="text-6xl font-anton uppercase text-white mb-2">Tausif Shaikh</h3>
+                    <p class="text-blue-500 font-mono text-xl tracking-widest mb-6">// CO-FOUNDER & ARCHITECT</p>
+                    <p class="text-gray-400 max-w-md ml-auto leading-relaxed">The creative engine. Turning abstract concepts into visual digital realities.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="bg-black border-t border-gray-900 py-20 text-center">
+            <h2 class="text-5xl font-anton mb-8 text-white">READY TO <span class="text-red-600">DOMINATE?</span></h2>
+            <div class="flex flex-col md:flex-row justify-center gap-8 mb-12 text-lg text-gray-400 font-mono">
+                <a href="#" class="hover:text-white hover:scale-110 transition hoverable border border-gray-800 px-6 py-3 rounded-full"><i class="fas fa-phone mr-2"></i> +91 98765 43210</a>
+                <a href="#" class="hover:text-white hover:scale-110 transition hoverable border border-gray-800 px-6 py-3 rounded-full"><i class="fas fa-envelope mr-2"></i> info@ytgroup.com</a>
+            </div>
+            <p class="text-gray-700 text-xs uppercase tracking-[0.3em]">© 2026 Webcraft Studios YT Group. All Rights Reserved.</p>
+        </footer>
+
+    </div>
+
+    <script>
+        gsap.registerPlugin(ScrollTrigger, TextPlugin);
+
+        // --- CURSOR LOGIC ---
+        const cursorDot = document.querySelector('.cursor-dot');
+        const cursorOutline = document.querySelector('.cursor-outline');
+        
+        window.addEventListener('mousemove', (e) => {
+            cursorDot.style.left = `${e.clientX}px`;
+            cursorDot.style.top = `${e.clientY}px`;
+            cursorOutline.animate({
+                left: `${e.clientX}px`,
+                top: `${e.clientY}px`
+            }, { duration: 400, fill: "forwards" });
+        });
+
+        document.querySelectorAll('.hoverable').forEach(el => {
+            el.addEventListener('mouseenter', () => document.body.classList.add('hovering'));
+            el.addEventListener('mouseleave', () => document.body.classList.remove('hovering'));
+        });
+
+        // --- 1. INTRO ANIMATION: Y & T with Typing ---
+        const tlIntro = gsap.timeline({
+            scrollTrigger: {
+                trigger: "#introSection",
+                start: "top top",
+                end: "+=100%",
+                scrub: 1,
+                pin: true
+            }
+        });
+
+        // Enter Y and T
+        tlIntro.fromTo("#textY", { x: -800, opacity: 0 }, { x: 0, opacity: 1, ease: "power2.out" })
+               .fromTo("#textT", { x: 800, opacity: 0 }, { x: 0, opacity: 1, ease: "power2.out" }, "<");
+        
+        // Type the "&" in between
+        gsap.to("#typeAnd", {
+            text: { value: "&", delimiter: "" },
+            duration: 1,
+            delay: 0.5,
+            ease: "none",
+            repeat: -1,
+            repeatDelay: 2,
+            yoyo: true
+        });
+
+
+        // --- 2. CAMERA SEQUENCE (Shake + Snap) ---
+        const tlCam = gsap.timeline({
+            scrollTrigger: {
+                trigger: "#cameraSection",
+                start: "top top",
+                end: "+=200%",
+                scrub: 0.5,
+                pin: true
+            }
+        });
+
+        tlCam.to("#lens", { scale: 1.1, duration: 1 }) // Focus
+             .to("#lensText", { opacity: 1, duration: 0.5 }, "<")
+             
+             // Mechanical Shake before flash
+             .to("#lens", { x: 5, duration: 0.1, yoyo: true, repeat: 5 }) 
+             
+             // FLASH
+             .to("#flash", { opacity: 1, duration: 0.05, ease: "expo.in" }) 
+             .to("#flash", { opacity: 0, duration: 0.5 }) 
+             
+             // Open
+             .to("#lens", { opacity: 0, scale: 3, duration: 0.5 }, "-=0.4")
+             .to("#gateLeft", { xPercent: -100, duration: 2, ease: "power2.inOut" }, "gates")
+             .to("#gateRight", { xPercent: 100, duration: 2, ease: "power2.inOut" }, "gates");
+
+
+        // --- 3. TUNNEL ---
+        const tunnelContainer = document.getElementById('tunnelSection');
+        for (let i = 0; i < 6; i++) {
+            const ring = document.createElement('div');
+            ring.classList.add('tunnel-ring');
+            let size = (i + 1) * 200;
+            ring.style.width = `${size}px`;
+            ring.style.height = `${size}px`;
+            tunnelContainer.appendChild(ring);
+        }
+
+        const tlTunnel = gsap.timeline({
+            scrollTrigger: {
+                trigger: "#tunnelSection",
+                start: "top bottom",
+                end: "bottom top",
+                scrub: 1
+            }
+        });
+
+        tlTunnel.fromTo(".tunnel-ring", 
+            { scale: 0.5, opacity: 0 }, 
+            { scale: 4, opacity: 1, stagger: 0.1, ease: "power1.in" }
+        )
+        .to("#tunnelText", { scale: 1.5, opacity: 1 }, "<");
+
+
+        // --- 4. TEAM REVEAL (One by One) ---
+        gsap.from(".team-member-1", {
+            x: -100, opacity: 0, duration: 1,
+            scrollTrigger: {
+                trigger: ".team-member-1",
+                start: "top 70%"
+            }
+        });
+        gsap.from(".team-member-2", {
+            x: 100, opacity: 0, duration: 1,
+            scrollTrigger: {
+                trigger: ".team-member-2",
+                start: "top 70%"
+            }
+        });
+
+    </script>
+</body>
+</html>
